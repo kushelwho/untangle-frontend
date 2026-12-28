@@ -84,8 +84,8 @@ export default function SettlementPlan({ plan, balanceData, people, hasExpenses,
         </div>
         {canCompare && (
           <div className="segmented" role="group" aria-label="Which debts to show">
-            <button type="button" aria-pressed={!tangled} onClick={() => show('untangled')}>Untangled</button>
             <button type="button" aria-pressed={tangled} onClick={() => show('logged')}>As logged</button>
+            <button type="button" aria-pressed={!tangled} onClick={() => show('untangled')}>Untangled</button>
           </div>
         )}
       </div>

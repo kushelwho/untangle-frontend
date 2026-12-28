@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import Header from './components/Header';
 import AuthPage from './pages/AuthPage';
 import Dashboard from './pages/Dashboard';
+import DemoGroup from './pages/DemoGroup';
 import GroupDetail from './pages/GroupDetail';
 
 function ProtectedRoute({ children }) {
@@ -24,6 +25,7 @@ function AppRoutes() {
         <Route path="/" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <AuthPage />} />
         <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
         <Route path="/groups/:groupId" element={<ProtectedRoute><GroupDetail /></ProtectedRoute>} />
+        <Route path="/demo" element={<DemoGroup />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

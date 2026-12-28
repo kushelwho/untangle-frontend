@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { settlements } from '../api/client';
+import { useApi } from '../api/ApiContext';
 import Field, { AmountInput, FormError, SubmitButton } from './Field';
 import MemberSelect from './MemberSelect';
 
 export default function SettleUpForm({ groupId, people, initialValues, onSettled }) {
+  const { settlements } = useApi();
   const [form, setForm] = useState({ payerId: '', recipientId: '', amount: '', ...initialValues });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');

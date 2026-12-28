@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { expenses } from '../api/client';
+import { useApi } from '../api/ApiContext';
 import { formatAmount, plural, toHundredths } from '../lib/format';
 import Avatar from './Avatar';
 import Field, { AmountInput, FormError, SubmitButton } from './Field';
@@ -12,6 +12,7 @@ const SPLIT_TYPES = [
 ];
 
 export default function AddExpenseForm({ groupId, people, onCreated }) {
+  const { expenses } = useApi();
   const [form, setForm] = useState({
     payerId: people.list.find((person) => people.isYou(person.id))?.id || '',
     amount: '',

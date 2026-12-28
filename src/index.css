@@ -235,6 +235,8 @@ ul { list-style: none; }
 .threads-label { font-size: 19px; font-weight: 500; fill: var(--on-marigold); }
 .threads-amount { font-weight: 750; }
 
+.auth-demo { display: grid; gap: 8px; padding-top: 24px; border-top: 1.5px solid var(--line); text-align: center; }
+
 /* ── Dashboard ──────────────────────────────────────────── */
 .standing {
   display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 48px;
@@ -262,6 +264,16 @@ ul { list-style: none; }
 .group-row-balance { text-align: right; line-height: 1.25; }
 .group-row-balance .amount { display: block; font-size: 1.2rem; }
 .group-row > .icon { color: var(--ink-soft); }
+
+/* ── Demo ───────────────────────────────────────────────── */
+.demo-note {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px;
+  padding: 18px 22px; margin-bottom: 28px; border-radius: var(--radius-panel);
+  background: var(--marigold); color: var(--on-marigold);
+}
+.demo-note p { flex: 1 1 340px; max-width: 64ch; }
+.btn-ink { background: var(--on-marigold); color: #ffffff; }
+.btn-ink:hover { background: #322d6b; }
 
 /* ── Group ──────────────────────────────────────────────── */
 .group-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 32px; margin: 10px 0 24px; }

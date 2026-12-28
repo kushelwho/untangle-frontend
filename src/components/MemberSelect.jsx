@@ -7,7 +7,7 @@ export default function MemberSelect({ people, exclude, placeholder, ...props })
         <option value="" disabled>{placeholder}</option>
         {people.list.filter((person) => person.id !== exclude).map((person) => (
           <option key={person.id} value={person.id}>
-            {person.name}{people.isYou(person.id) ? ' (you)' : ''}
+            {people.name(person.id)}
           </option>
         ))}
       </select>

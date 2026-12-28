@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { groups, expenses as expensesApi, balances, settlements } from '../api/client';
+import { useApi } from '../api/ApiContext';
 import { useAuth } from '../context/AuthContext';
 import AddExpenseForm from '../components/AddExpenseForm';
 import Avatar from '../components/Avatar';
@@ -20,6 +20,12 @@ import { createPeople } from '../lib/people';
 export default function GroupDetail() {
   const { groupId } = useParams();
   const { user } = useAuth();
+  return <GroupView groupId={groupId} currentUserId={user?.id} />;
+}
+
+/** Everything on a group's page. The demo renders it too, over sample data. */
+export function GroupView({ groupId, currentUserId, demo = false, notice }) {
+  const { groups, expenses: expensesApi, balances, settlements } = useApi();
 
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -41,11 +47,11 @@ export default function GroupDetail() {
     } catch (err) {
       setError(err.message);
     }
-  }, [groupId]);
+  }, [groupId, groups, expensesApi, balances, settlements]);
 
   useEffect(() => { load(); }, [load]);
 
-  const people = useMemo(() => createPeople(data?.group.members || [], user?.id), [data, user]);
+  const people = useMemo(() => createPeople(data?.group.members || [], currentUserId), [data, currentUserId]);
   const clearToast = useCallback(() => setToast(''), []);
   const closeModal = () => setModal(null);
 
@@ -83,7 +89,7 @@ export default function GroupDetail() {
 
   return (
     <main className="page">
-      <Link className="text-btn" to="/dashboard"><Icon name="back" size={18} />Your groups</Link>
+      {notice || <Link className="text-btn" to="/dashboard"><Icon name="back" size={18} />Your groups</Link>}
 
       <div className="group-top">
         <div>
@@ -103,7 +109,7 @@ export default function GroupDetail() {
           </span>
         ))}
         <button className="text-btn" onClick={() => setModal({ name: 'member' })}><Icon name="addPerson" />Add member</button>
-        <button className="text-btn" onClick={copyId}><Icon name="copy" size={18} />Copy group ID</button>
+        {!demo && <button className="text-btn" onClick={copyId}><Icon name="copy" size={18} />Copy group ID</button>}
       </div>
 
       <FormError>{error && `The latest changes didn’t load: ${error}`}</FormError>
@@ -149,7 +155,7 @@ export default function GroupDetail() {
       )}
       {modal?.name === 'member' && (
         <Modal title="Add member" onClose={closeModal}>
-          <AddMemberForm groupId={groupId} onAdded={load} />
+          <AddMemberForm groupId={groupId} byName={demo} onAdded={load} />
         </Modal>
       )}
 
@@ -168,7 +174,15 @@ function Standing({ net }) {
   );
 }
 
-function AddMemberForm({ groupId, onAdded }) {
+const MEMBER_FIELD = {
+  account: { label: 'Email or user ID', hint: 'They need an Untangle account first.', placeholder: 'friend@example.com' },
+  name: { label: 'Name', hint: 'Any name works in the demo.', placeholder: 'Nisha' },
+};
+
+/** Real groups add people by account; the demo has no accounts, so a name is enough. */
+function AddMemberForm({ groupId, byName, onAdded }) {
+  const { groups } = useApi();
+  const field = byName ? MEMBER_FIELD.name : MEMBER_FIELD.account;
   const [value, setValue] = useState('');
   const [added, setAdded] = useState('');
   const [busy, setBusy] = useState(false);
@@ -181,7 +195,9 @@ function AddMemberForm({ groupId, onAdded }) {
     setBusy(true);
     try {
       const who = value.trim();
-      await groups.addMember(groupId, who.includes('@') ? { email: who } : { userId: who, email: who });
+      if (!who) throw new Error(byName ? 'Enter a name first' : 'Enter an email or user ID first');
+      if (byName) await groups.addMember(groupId, { name: who });
+      else await groups.addMember(groupId, who.includes('@') ? { email: who } : { userId: who, email: who });
       setAdded(who);
       setValue('');
       onAdded();
@@ -194,9 +210,9 @@ function AddMemberForm({ groupId, onAdded }) {
 
   return (
     <form className="form" onSubmit={handleSubmit}>
-      <Field label="Email or user ID" hint="They need an Untangle account first.">
+      <Field label={field.label} hint={field.hint}>
         {(id) => (
-          <input id={id} className="input" placeholder="friend@example.com" value={value} onChange={(e) => setValue(e.target.value)} required data-autofocus />
+          <input id={id} className="input" placeholder={field.placeholder} value={value} onChange={(e) => setValue(e.target.value)} required data-autofocus />
         )}
       </Field>
       <FormError>{error}</FormError>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { expenses as expensesApi } from '../api/client';
+import { useApi } from '../api/ApiContext';
 import { formatAmount, plural } from '../lib/format';
 import Avatar from './Avatar';
 import Icon from './Icon';
@@ -81,6 +81,7 @@ export default function ExpenseList({ expenses, groupId, people, onAdd, onDelete
 }
 
 function DeleteExpense({ expense, groupId, onClose, onDeleted }) {
+  const { expenses: expensesApi } = useApi();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { auth } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import Field, { FormError, SubmitButton } from '../components/Field';
@@ -7,7 +7,8 @@ import { LogoMark } from '../components/Icon';
 import Threads from '../components/Threads';
 
 export default function AuthPage() {
-  const [mode, setMode] = useState('login');
+  const { state } = useLocation();
+  const [mode, setMode] = useState(state?.mode === 'signup' ? 'signup' : 'login');
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -80,6 +81,11 @@ export default function AuthPage() {
             {signingUp ? 'Already have an account?' : 'New here?'}{' '}
             <button type="button" onClick={switchMode}>{signingUp ? 'Log in' : 'Create an account'}</button>
           </p>
+
+          <div className="auth-demo">
+            <Link className="btn btn-outline btn-block" to="/demo">Try the demo</Link>
+            <p className="field-hint">Opens a sample group. No account needed.</p>
+          </div>
         </div>
       </div>
 
